@@ -1,0 +1,1003 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Game Log</title>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:         #09090f;
+  --layer1:     #0f0f1a;
+  --layer2:     #141422;
+  --layer3:     #1a1a2e;
+  --border:     rgba(255,255,255,0.07);
+  --border-lit: rgba(255,255,255,0.13);
+
+  --amber:      #ffb347;
+  --amber-glow: rgba(255,179,71,0.18);
+  --amber-soft: rgba(255,179,71,0.08);
+  --teal:       #00d4c8;
+  --teal-glow:  rgba(0,212,200,0.15);
+  --rose:       #ff6b8a;
+  --rose-glow:  rgba(255,107,138,0.15);
+  --violet:     #a78bfa;
+  --violet-glow:rgba(167,139,250,0.15);
+
+  --text:       #f0f0ff;
+  --text-dim:   #8080aa;
+  --text-muted: #3a3a5c;
+  --gold:       #ffd166;
+
+  --r-sm: 10px;
+  --r-md: 14px;
+  --r-lg: 20px;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Outfit', sans-serif;
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* ── AMBIENT LIGHTS ── */
+.ambient {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  overflow: hidden;
+}
+.amb-1 {
+  position: absolute;
+  top: -15vw; left: -10vw;
+  width: 55vw; height: 55vw;
+  background: radial-gradient(circle, rgba(255,179,71,0.07) 0%, transparent 65%);
+  animation: drift1 18s ease-in-out infinite alternate;
+}
+.amb-2 {
+  position: absolute;
+  bottom: -10vw; right: -10vw;
+  width: 45vw; height: 45vw;
+  background: radial-gradient(circle, rgba(0,212,200,0.05) 0%, transparent 65%);
+  animation: drift2 22s ease-in-out infinite alternate;
+}
+.amb-3 {
+  position: absolute;
+  top: 40%; left: 60%;
+  width: 30vw; height: 30vw;
+  background: radial-gradient(circle, rgba(167,139,250,0.04) 0%, transparent 65%);
+  animation: drift1 26s ease-in-out infinite alternate-reverse;
+}
+
+@keyframes drift1 {
+  from { transform: translate(0, 0) scale(1); }
+  to   { transform: translate(4vw, 3vw) scale(1.1); }
+}
+@keyframes drift2 {
+  from { transform: translate(0, 0); }
+  to   { transform: translate(-3vw, -4vw); }
+}
+
+/* ── LAYOUT ── */
+.wrap {
+  max-width: 1000px;
+  margin: 0 auto;
+  padding: 0 28px 120px;
+  position: relative;
+  z-index: 1;
+}
+
+/* ── HEADER ── */
+.header {
+  padding: 60px 0 0;
+  margin-bottom: 48px;
+}
+
+.header-hero {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 32px;
+  flex-wrap: wrap;
+  margin-bottom: 40px;
+}
+
+.logo-area {}
+
+.logo {
+  font-size: clamp(56px, 10vw, 100px);
+  font-weight: 800;
+  line-height: 0.9;
+  letter-spacing: -3px;
+  background: linear-gradient(135deg, #ffffff 30%, #ffb347 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  margin-bottom: 14px;
+}
+
+.logo-sub {
+  font-family: 'DM Mono', monospace;
+  font-size: 11px;
+  color: var(--text-muted);
+  letter-spacing: 3px;
+  text-transform: uppercase;
+}
+
+/* STATS */
+.stats {
+  display: flex;
+  gap: 12px;
+  align-self: flex-end;
+  flex-wrap: wrap;
+}
+
+.stat-card {
+  background: var(--layer2);
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
+  padding: 18px 24px;
+  text-align: center;
+  min-width: 90px;
+  position: relative;
+  overflow: hidden;
+  transition: border-color 0.3s, transform 0.3s;
+}
+
+.stat-card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(135deg, rgba(255,179,71,0.04), transparent 60%);
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+
+.stat-card:hover { border-color: var(--border-lit); transform: translateY(-2px); }
+.stat-card:hover::before { opacity: 1; }
+
+.stat-n {
+  font-size: 34px;
+  font-weight: 800;
+  color: var(--amber);
+  line-height: 1;
+  margin-bottom: 5px;
+  font-variant-numeric: tabular-nums;
+}
+
+.stat-l {
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+/* ADD BUTTON */
+.btn-add {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  background: linear-gradient(135deg, #ffb347, #ff8c00);
+  color: #0a0608;
+  border: none;
+  padding: 14px 32px;
+  font-family: 'Outfit', sans-serif;
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  cursor: pointer;
+  border-radius: var(--r-sm);
+  transition: all 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+  box-shadow: 0 4px 24px rgba(255,140,0,0.25), 0 1px 0 rgba(255,255,255,0.15) inset;
+  position: relative;
+  overflow: hidden;
+}
+
+.btn-add::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(135deg, rgba(255,255,255,0.15), transparent);
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+
+.btn-add:hover {
+  transform: translateY(-3px) scale(1.02);
+  box-shadow: 0 8px 36px rgba(255,140,0,0.4);
+}
+
+.btn-add:hover::after { opacity: 1; }
+.btn-add:active { transform: translateY(-1px); }
+
+.btn-plus {
+  font-size: 20px;
+  line-height: 1;
+  font-weight: 300;
+}
+
+/* DIVIDER */
+.header-divider {
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--border-lit) 20%, var(--border-lit) 80%, transparent);
+  margin-bottom: 32px;
+}
+
+/* ── FILTER + SEARCH ── */
+.controls {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin-bottom: 32px;
+}
+
+.filter-pills {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.pill {
+  background: var(--layer2);
+  border: 1px solid var(--border);
+  color: var(--text-dim);
+  padding: 8px 18px;
+  font-family: 'Outfit', sans-serif;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.5px;
+  cursor: pointer;
+  border-radius: 99px;
+  transition: all 0.18s;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.pill:hover { border-color: var(--border-lit); color: var(--text); }
+
+.pill.active {
+  background: var(--amber-soft);
+  border-color: var(--amber);
+  color: var(--amber);
+  box-shadow: 0 0 16px var(--amber-glow);
+}
+
+.pill-dot {
+  width: 6px; height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+  opacity: 0.7;
+}
+
+.pill.p-playing.active  { background: var(--teal-glow);   border-color: var(--teal);   color: var(--teal);   box-shadow: 0 0 16px var(--teal-glow); }
+.pill.p-dropped.active  { background: var(--rose-glow);   border-color: var(--rose);   color: var(--rose);   box-shadow: 0 0 16px var(--rose-glow); }
+.pill.p-wishlist.active { background: var(--violet-glow); border-color: var(--violet); color: var(--violet); box-shadow: 0 0 16px var(--violet-glow); }
+
+.search-row {
+  display: flex;
+  gap: 10px;
+}
+
+.search-wrap {
+  flex: 1;
+  position: relative;
+}
+
+.search-icon {
+  position: absolute;
+  left: 14px; top: 50%;
+  transform: translateY(-50%);
+  color: var(--text-muted);
+  font-size: 14px;
+  pointer-events: none;
+}
+
+.search-input {
+  width: 100%;
+  background: var(--layer2);
+  border: 1px solid var(--border);
+  color: var(--text);
+  padding: 11px 16px 11px 40px;
+  font-family: 'Outfit', sans-serif;
+  font-size: 14px;
+  border-radius: var(--r-sm);
+  outline: none;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.search-input::placeholder { color: var(--text-muted); }
+.search-input:focus { border-color: rgba(255,179,71,0.4); box-shadow: 0 0 0 3px var(--amber-soft); }
+
+.sort-sel {
+  background: var(--layer2);
+  border: 1px solid var(--border);
+  color: var(--text-dim);
+  padding: 11px 14px;
+  font-family: 'Outfit', sans-serif;
+  font-size: 13px;
+  font-weight: 600;
+  border-radius: var(--r-sm);
+  outline: none;
+  cursor: pointer;
+  transition: border-color 0.2s;
+  min-width: 160px;
+}
+
+.sort-sel:focus { border-color: rgba(255,179,71,0.4); }
+
+/* ── CARDS ── */
+#game-list { display: flex; flex-direction: column; gap: 12px; }
+
+.game-card {
+  background: var(--layer1);
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
+  padding: 0;
+  display: flex;
+  overflow: hidden;
+  transition: transform 0.22s cubic-bezier(0.34,1.2,0.64,1), border-color 0.22s, box-shadow 0.22s;
+  animation: slideUp 0.4s cubic-bezier(0.16, 1, 0.3, 1) both;
+  position: relative;
+}
+
+@keyframes slideUp {
+  from { opacity: 0; transform: translateY(16px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.game-card:hover {
+  border-color: var(--border-lit);
+  transform: translateY(-2px);
+  box-shadow: 0 12px 40px rgba(0,0,0,0.4), 0 1px 0 rgba(255,255,255,0.04) inset;
+}
+
+/* STATUS STRIPE */
+.card-stripe {
+  width: 4px;
+  flex-shrink: 0;
+  border-radius: var(--r-md) 0 0 var(--r-md);
+}
+
+.status-playing   .card-stripe { background: linear-gradient(180deg, var(--teal), rgba(0,212,200,0.3)); box-shadow: 2px 0 12px var(--teal-glow); }
+.status-completed .card-stripe { background: linear-gradient(180deg, var(--amber), rgba(255,179,71,0.3)); box-shadow: 2px 0 12px var(--amber-glow); }
+.status-dropped   .card-stripe { background: linear-gradient(180deg, var(--rose), rgba(255,107,138,0.3)); box-shadow: 2px 0 12px var(--rose-glow); }
+.status-wishlist  .card-stripe { background: linear-gradient(180deg, var(--violet), rgba(167,139,250,0.3)); box-shadow: 2px 0 12px var(--violet-glow); }
+
+.card-body {
+  flex: 1;
+  padding: 20px 22px;
+  min-width: 0;
+}
+
+.card-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 16px 16px 16px 0;
+  justify-content: flex-start;
+  align-items: flex-end;
+}
+
+/* CARD TOP */
+.card-top {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 10px;
+}
+
+.card-title {
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--text);
+  letter-spacing: -0.3px;
+  flex-shrink: 0;
+}
+
+.tag {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  padding: 3px 9px;
+  border-radius: 6px;
+  border: 1px solid;
+}
+
+.tag-platform { background: rgba(255,255,255,0.04); color: var(--text-dim); border-color: var(--border); }
+.tag-genre    { background: rgba(0,212,200,0.06); color: var(--teal); border-color: rgba(0,212,200,0.2); }
+
+.tag-status {}
+.tag-status.playing   { background: rgba(0,212,200,0.08);    color: var(--teal);   border-color: rgba(0,212,200,0.25); }
+.tag-status.completed { background: rgba(255,179,71,0.08);   color: var(--amber);  border-color: rgba(255,179,71,0.25); }
+.tag-status.dropped   { background: rgba(255,107,138,0.08);  color: var(--rose);   border-color: rgba(255,107,138,0.25); }
+.tag-status.wishlist  { background: rgba(167,139,250,0.08);  color: var(--violet); border-color: rgba(167,139,250,0.25); }
+
+/* STARS */
+.card-stars {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  margin-bottom: 10px;
+}
+
+.s { font-size: 14px; color: var(--text-muted); transition: color 0.1s; }
+.s.on { color: var(--gold); text-shadow: 0 0 8px rgba(255,209,102,0.5); }
+
+.rating-label {
+  font-family: 'DM Mono', monospace;
+  font-size: 11px;
+  color: var(--text-muted);
+  margin-left: 8px;
+}
+
+/* NOTE */
+.card-note {
+  background: var(--layer3);
+  border-left: 2px solid rgba(255,179,71,0.3);
+  border-radius: 0 8px 8px 0;
+  padding: 10px 14px;
+  font-size: 13.5px;
+  font-weight: 400;
+  color: var(--text-dim);
+  line-height: 1.65;
+  margin-bottom: 12px;
+  font-style: italic;
+}
+
+/* META */
+.card-meta {
+  display: flex;
+  gap: 20px;
+  flex-wrap: wrap;
+}
+
+.meta {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.3px;
+  color: var(--text-muted);
+  text-transform: uppercase;
+}
+
+/* ACTION BUTTONS */
+.act {
+  background: var(--layer2);
+  border: 1px solid var(--border);
+  color: var(--text-dim);
+  width: 34px; height: 34px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 13px;
+  display: flex; align-items: center; justify-content: center;
+  transition: all 0.15s;
+  flex-shrink: 0;
+}
+
+.act:hover     { border-color: rgba(255,179,71,0.5); color: var(--amber); background: var(--amber-soft); }
+.act.del:hover { border-color: rgba(255,107,138,0.5); color: var(--rose); background: var(--rose-glow); }
+
+/* ── EMPTY ── */
+.empty {
+  text-align: center;
+  padding: 100px 20px;
+  animation: fadeIn 0.4s ease;
+}
+
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+.empty-emoji { font-size: 56px; margin-bottom: 20px; filter: grayscale(0.3); }
+
+.empty-title {
+  font-size: 26px;
+  font-weight: 700;
+  color: var(--text-muted);
+  margin-bottom: 8px;
+}
+
+.empty-hint {
+  font-family: 'DM Mono', monospace;
+  font-size: 12px;
+  color: var(--text-muted);
+  opacity: 0.5;
+  letter-spacing: 1px;
+}
+
+/* ── MODAL ── */
+.overlay {
+  position: fixed; inset: 0;
+  background: rgba(4,4,12,0.9);
+  z-index: 500;
+  display: flex; align-items: center; justify-content: center;
+  padding: 20px;
+  backdrop-filter: blur(12px) saturate(0.7);
+  animation: fadeIn 0.2s ease;
+}
+
+.overlay.hidden { display: none; }
+
+.modal {
+  background: var(--layer1);
+  border: 1px solid var(--border-lit);
+  border-radius: var(--r-lg);
+  width: 100%; max-width: 530px;
+  max-height: 92vh; overflow-y: auto;
+  box-shadow:
+    0 40px 100px rgba(0,0,0,0.7),
+    0 0 0 1px rgba(255,179,71,0.05),
+    0 1px 0 rgba(255,255,255,0.06) inset;
+  animation: popIn 0.3s cubic-bezier(0.34, 1.3, 0.64, 1);
+}
+
+@keyframes popIn {
+  from { opacity: 0; transform: scale(0.88) translateY(30px); }
+  to   { opacity: 1; transform: scale(1) translateY(0); }
+}
+
+.modal-head {
+  padding: 28px 28px 22px;
+  border-bottom: 1px solid var(--border);
+  display: flex; align-items: center; justify-content: space-between;
+  background: linear-gradient(135deg, rgba(255,179,71,0.04), transparent 60%);
+}
+
+.modal-title {
+  font-size: 20px;
+  font-weight: 800;
+  letter-spacing: -0.5px;
+  background: linear-gradient(135deg, #fff, var(--amber));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.modal-x {
+  background: var(--layer2);
+  border: 1px solid var(--border);
+  color: var(--text-dim);
+  width: 34px; height: 34px;
+  border-radius: 8px;
+  cursor: pointer; font-size: 16px;
+  display: flex; align-items: center; justify-content: center;
+  transition: all 0.15s;
+}
+
+.modal-x:hover { border-color: rgba(255,107,138,0.5); color: var(--rose); }
+
+.modal-body {
+  padding: 26px 28px 28px;
+  display: flex; flex-direction: column; gap: 18px;
+}
+
+.fgroup { display: flex; flex-direction: column; gap: 7px; }
+.frow   { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+
+.flabel {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+input[type=text],
+input[type=date],
+input[type=number],
+select, textarea {
+  background: var(--layer2);
+  border: 1px solid var(--border);
+  color: var(--text);
+  padding: 11px 14px;
+  font-family: 'Outfit', sans-serif;
+  font-size: 14px;
+  border-radius: var(--r-sm);
+  outline: none; width: 100%;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+input:focus, select:focus, textarea:focus {
+  border-color: rgba(255,179,71,0.45);
+  box-shadow: 0 0 0 3px var(--amber-soft);
+}
+
+select option { background: var(--layer2); }
+
+textarea {
+  resize: vertical; min-height: 92px;
+  font-size: 13.5px; line-height: 1.65; font-style: italic;
+}
+
+/* STAR INPUT */
+.star-inp {
+  display: flex;
+  gap: 4px;
+  flex-direction: row-reverse;
+  justify-content: flex-end;
+}
+
+.star-inp input { display: none; }
+
+.star-inp label {
+  font-size: 32px;
+  color: var(--text-muted);
+  cursor: pointer;
+  transition: color 0.12s, transform 0.15s;
+  letter-spacing: 0; text-transform: none; font-weight: 400;
+}
+
+.star-inp label:hover,
+.star-inp label:hover ~ label,
+.star-inp input:checked ~ label {
+  color: var(--gold);
+  text-shadow: 0 0 12px rgba(255,209,102,0.6);
+}
+
+.star-inp label:hover { transform: scale(1.25) rotate(-8deg); }
+
+/* SAVE */
+.btn-save {
+  background: linear-gradient(135deg, #ffb347, #ff8c00);
+  color: #0a0608;
+  border: none; padding: 14px;
+  font-family: 'Outfit', sans-serif;
+  font-size: 14px; font-weight: 800;
+  letter-spacing: 0.5px;
+  cursor: pointer; border-radius: var(--r-sm); width: 100%;
+  margin-top: 6px;
+  transition: all 0.2s cubic-bezier(0.34, 1.4, 0.64, 1);
+  box-shadow: 0 4px 24px rgba(255,140,0,0.2), 0 1px 0 rgba(255,255,255,0.15) inset;
+}
+
+.btn-save:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 36px rgba(255,140,0,0.38);
+}
+
+/* SCROLLBAR */
+::-webkit-scrollbar { width: 5px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--border); border-radius: 99px; }
+::-webkit-calendar-picker-indicator { filter: invert(0.5) sepia(1) saturate(3) hue-rotate(10deg); cursor: pointer; }
+
+@media (max-width: 580px) {
+  .frow { grid-template-columns: 1fr; }
+  .header-hero { flex-direction: column; gap: 24px; }
+  .stats { width: 100%; justify-content: space-between; }
+  .game-card { flex-direction: column; }
+  .card-stripe { width: 100%; height: 4px; border-radius: var(--r-md) var(--r-md) 0 0; }
+  .card-actions { flex-direction: row; padding: 0 16px 14px; justify-content: flex-end; }
+}
+</style>
+</head>
+<body>
+
+<div class="ambient">
+  <div class="amb-1"></div>
+  <div class="amb-2"></div>
+  <div class="amb-3"></div>
+</div>
+
+<div class="wrap">
+
+  <!-- HEADER -->
+  <header class="header">
+    <div class="header-hero">
+      <div class="logo-area">
+        <div class="logo">Game Log</div>
+        <div class="logo-sub">Kişisel oyun arşivin</div>
+      </div>
+      <div class="stats">
+        <div class="stat-card">
+          <div class="stat-n" id="st-total">0</div>
+          <div class="stat-l">Toplam</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-n" id="st-done">0</div>
+          <div class="stat-l">Bitti</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-n" id="st-avg">—</div>
+          <div class="stat-l">Ort. Puan</div>
+        </div>
+      </div>
+    </div>
+
+    <button class="btn-add" onclick="openModal()">
+      <span class="btn-plus">＋</span> Oyun Ekle
+    </button>
+  </header>
+
+  <div class="header-divider"></div>
+
+  <!-- CONTROLS -->
+  <div class="controls">
+    <div class="filter-pills">
+      <button class="pill active"       onclick="setFilter('all',this)"><span class="pill-dot"></span> Tümü</button>
+      <button class="pill p-playing"    onclick="setFilter('playing',this)"><span class="pill-dot"></span> Oynuyor</button>
+      <button class="pill p-completed"  onclick="setFilter('completed',this)"><span class="pill-dot"></span> Tamamlandı</button>
+      <button class="pill p-dropped"    onclick="setFilter('dropped',this)"><span class="pill-dot"></span> Bırakıldı</button>
+      <button class="pill p-wishlist"   onclick="setFilter('wishlist',this)"><span class="pill-dot"></span> İstek Listesi</button>
+    </div>
+
+    <div class="search-row">
+      <div class="search-wrap">
+        <span class="search-icon">🔍</span>
+        <input class="search-input" id="search-box" type="text" placeholder="Oyun ara…" oninput="renderList()">
+      </div>
+      <select class="sort-sel" id="sort-sel" onchange="renderList()">
+        <option value="date-desc">Tarihe Göre ↓</option>
+        <option value="date-asc">Tarihe Göre ↑</option>
+        <option value="rating-desc">Puana Göre ↓</option>
+        <option value="rating-asc">Puana Göre ↑</option>
+        <option value="title">İsme Göre A–Z</option>
+      </select>
+    </div>
+  </div>
+
+  <!-- LIST -->
+  <div id="game-list"></div>
+
+</div>
+
+<!-- MODAL -->
+<div class="overlay hidden" id="overlay" onclick="handleBg(event)">
+  <div class="modal" id="modal">
+    <div class="modal-head">
+      <div class="modal-title" id="modal-ttl">Yeni Oyun</div>
+      <button class="modal-x" onclick="closeModal()">✕</button>
+    </div>
+    <div class="modal-body">
+
+      <div class="fgroup">
+        <label class="flabel">Oyun Adı *</label>
+        <input type="text" id="f-title" placeholder="örn. Elden Ring, Hades…">
+      </div>
+
+      <div class="frow">
+        <div class="fgroup">
+          <label class="flabel">Platform</label>
+          <select id="f-platform">
+            <option value="">—</option>
+            <option>PC</option><option>PS5</option><option>PS4</option>
+            <option>Xbox</option><option>Switch</option><option>Mobile</option><option>Diğer</option>
+          </select>
+        </div>
+        <div class="fgroup">
+          <label class="flabel">Tür</label>
+          <select id="f-genre">
+            <option value="">—</option>
+            <option>RPG</option><option>Action</option><option>FPS</option>
+            <option>Strategy</option><option>Horror</option><option>Adventure</option>
+            <option>Puzzle</option><option>Sim</option><option>Sports</option>
+            <option>Fighting</option><option>Indie</option><option>Diğer</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="frow">
+        <div class="fgroup">
+          <label class="flabel">Durum</label>
+          <select id="f-status">
+            <option value="wishlist">İstek Listesi</option>
+            <option value="playing">Oynuyor</option>
+            <option value="completed">Tamamlandı</option>
+            <option value="dropped">Bırakıldı</option>
+          </select>
+        </div>
+        <div class="fgroup">
+          <label class="flabel">Tarih</label>
+          <input type="date" id="f-date">
+        </div>
+      </div>
+
+      <div class="fgroup">
+        <label class="flabel">Puan (5 üzerinden)</label>
+        <div class="star-inp">
+          <input type="radio" name="r" id="r5" value="5"><label for="r5">★</label>
+          <input type="radio" name="r" id="r4" value="4"><label for="r4">★</label>
+          <input type="radio" name="r" id="r3" value="3"><label for="r3">★</label>
+          <input type="radio" name="r" id="r2" value="2"><label for="r2">★</label>
+          <input type="radio" name="r" id="r1" value="1"><label for="r1">★</label>
+        </div>
+      </div>
+
+      <div class="fgroup">
+        <label class="flabel">Düşünceler</label>
+        <textarea id="f-note" placeholder="Oyun hakkında ne düşünüyorsun?"></textarea>
+      </div>
+
+      <div class="fgroup">
+        <label class="flabel">Oynanış Süresi (saat)</label>
+        <input type="number" id="f-hours" placeholder="örn. 42" min="0">
+      </div>
+
+      <button class="btn-save" onclick="saveGame()">Kaydet</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  let games = JSON.parse(localStorage.getItem('gl_v3') || '[]');
+  let editId = null, filter = 'all';
+
+  const SL = { playing:'Oynuyor', completed:'Tamamlandı', dropped:'Bırakıldı', wishlist:'İstek Listesi' };
+
+  function save() { localStorage.setItem('gl_v3', JSON.stringify(games)); }
+
+  function openModal(id = null) {
+    editId = id;
+    document.getElementById('modal-ttl').textContent = id ? 'Oyunu Düzenle' : 'Yeni Oyun';
+    ['f-title','f-note','f-hours'].forEach(k => document.getElementById(k).value = '');
+    ['f-platform','f-genre'].forEach(k => document.getElementById(k).value = '');
+    document.getElementById('f-status').value = 'wishlist';
+    document.getElementById('f-date').value = new Date().toISOString().slice(0,10);
+    document.querySelectorAll('input[name="r"]').forEach(r => r.checked = false);
+
+    if (id) {
+      const g = games.find(x => x.id === id);
+      if (g) {
+        document.getElementById('f-title').value    = g.title;
+        document.getElementById('f-platform').value = g.platform || '';
+        document.getElementById('f-genre').value    = g.genre    || '';
+        document.getElementById('f-status').value   = g.status;
+        document.getElementById('f-date').value     = g.date     || '';
+        document.getElementById('f-note').value     = g.note     || '';
+        document.getElementById('f-hours').value    = g.hours    || '';
+        if (g.rating) {
+          const el = document.querySelector(`input[name="r"][value="${g.rating}"]`);
+          if (el) el.checked = true;
+        }
+      }
+    }
+    document.getElementById('overlay').classList.remove('hidden');
+    setTimeout(() => document.getElementById('f-title').focus(), 120);
+  }
+
+  function closeModal() {
+    document.getElementById('overlay').classList.add('hidden');
+    editId = null;
+  }
+
+  function handleBg(e) { if (e.target === document.getElementById('overlay')) closeModal(); }
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
+
+  function saveGame() {
+    const el = document.getElementById('f-title');
+    const title = el.value.trim();
+    if (!title) {
+      el.style.borderColor = 'rgba(255,107,138,0.7)';
+      el.style.boxShadow = '0 0 0 3px rgba(255,107,138,0.12)';
+      el.focus();
+      setTimeout(() => { el.style.borderColor = ''; el.style.boxShadow = ''; }, 1400);
+      return;
+    }
+    const re = document.querySelector('input[name="r"]:checked');
+    const data = {
+      title,
+      platform: document.getElementById('f-platform').value,
+      genre:    document.getElementById('f-genre').value,
+      status:   document.getElementById('f-status').value,
+      date:     document.getElementById('f-date').value,
+      note:     document.getElementById('f-note').value.trim(),
+      hours:    document.getElementById('f-hours').value ? parseInt(document.getElementById('f-hours').value) : null,
+      rating:   re ? parseInt(re.value) : null,
+    };
+
+    if (editId) {
+      const i = games.findIndex(x => x.id === editId);
+      if (i > -1) games[i] = { ...games[i], ...data };
+    } else {
+      data.id = Date.now().toString();
+      games.unshift(data);
+    }
+    save(); render(); closeModal();
+  }
+
+  function del(id) {
+    if (!confirm('Oyunu silmek istediğine emin misin?')) return;
+    games = games.filter(x => x.id !== id);
+    save(); render();
+  }
+
+  function setFilter(f, btn) {
+    filter = f;
+    document.querySelectorAll('.pill').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    render();
+  }
+
+  function starHtml(r) {
+    if (!r) return '<span style="font-family:DM Mono,monospace;font-size:11px;color:var(--text-muted);font-style:italic">puanlanmadı</span>';
+    let h = '<div class="card-stars">';
+    for (let i=1;i<=5;i++) h += `<span class="s${i<=r?' on':''}"">★</span>`;
+    return h + `<span class="rating-label">${r}.0 / 5</span></div>`;
+  }
+
+  function fmtDate(d) {
+    if (!d) return '';
+    const [y,m,day] = d.split('-');
+    const mo = ['Oca','Şub','Mar','Nis','May','Haz','Tem','Ağu','Eyl','Eki','Kas','Ara'];
+    return `${parseInt(day)} ${mo[parseInt(m)-1]} ${y}`;
+  }
+
+  function x(s) {
+    return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  }
+
+  function render() {
+    const q    = document.getElementById('search-box').value.toLowerCase();
+    const sort = document.getElementById('sort-sel').value;
+
+    let list = games.filter(g => {
+      if (filter !== 'all' && g.status !== filter) return false;
+      if (q && !g.title.toLowerCase().includes(q)) return false;
+      return true;
+    });
+
+    list.sort((a,b) => {
+      if (sort==='date-desc')   return (b.date||'')>(a.date||'')?1:-1;
+      if (sort==='date-asc')    return (a.date||'')>(b.date||'')?1:-1;
+      if (sort==='rating-desc') return (b.rating||0)-(a.rating||0);
+      if (sort==='rating-asc')  return (a.rating||0)-(b.rating||0);
+      if (sort==='title')       return a.title.localeCompare(b.title,'tr');
+      return 0;
+    });
+
+    const el = document.getElementById('game-list');
+
+    if (!list.length) {
+      el.innerHTML = `<div class="empty">
+        <div class="empty-emoji">🎮</div>
+        <div class="empty-title">${q||filter!=='all'?'Sonuç bulunamadı':'Henüz oyun eklenmedi'}</div>
+        <div class="empty-hint">${q||filter!=='all'?'Farklı bir filtre dene':'İlk oyununu ekleyerek başla'}</div>
+      </div>`;
+    } else {
+      el.innerHTML = list.map((g, i) => `
+        <div class="game-card status-${g.status}" style="animation-delay:${i*0.04}s">
+          <div class="card-stripe"></div>
+          <div class="card-body">
+            <div class="card-top">
+              <span class="card-title">${x(g.title)}</span>
+              ${g.platform?`<span class="tag tag-platform">${x(g.platform)}</span>`:''}
+              ${g.genre?`<span class="tag tag-genre">${x(g.genre)}</span>`:''}
+              <span class="tag tag-status ${g.status}">${SL[g.status]}</span>
+            </div>
+            ${starHtml(g.rating)}
+            ${g.note?`<div class="card-note">${x(g.note)}</div>`:''}
+            <div class="card-meta">
+              ${g.date?`<span class="meta">📅 ${fmtDate(g.date)}</span>`:''}
+              ${g.hours?`<span class="meta">⏱ ${g.hours} saat</span>`:''}
+            </div>
+          </div>
+          <div class="card-actions">
+            <button class="act" onclick="openModal('${g.id}')" title="Düzenle">✏</button>
+            <button class="act del" onclick="del('${g.id}')" title="Sil">✕</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    document.getElementById('st-total').textContent = games.length;
+    document.getElementById('st-done').textContent  = games.filter(g=>g.status==='completed').length;
+    const rated = games.filter(g=>g.rating);
+    document.getElementById('st-avg').textContent   = rated.length
+      ? (rated.reduce((s,g)=>s+g.rating,0)/rated.length).toFixed(1) : '—';
+  }
+
+  render();
+</script>
+</body>
+</html>
